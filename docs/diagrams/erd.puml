@@ -1,0 +1,90 @@
+@startuml erd
+' ERD – caulongdb (nguồn: database/02_schema.sql)
+hide circle
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #F5FAFF
+  BorderColor #2B6CB0
+}
+
+entity "cau_hinh\n(1 dòng)" as cau_hinh {
+  gio_mo_cua, gio_dong_cua
+  buoc_phut, thoi_luong_toi_thieu_phut
+  dat_truoc_toi_thieu_phut, ty_le_coc
+  giu_cho_coc_phut, han_huy_truoc_phut
+  tre_toi_da_phut
+  ngan_hang_bin, so_tai_khoan, chu_tai_khoan
+}
+
+entity nguoi_dung {
+  * id
+  --
+  ho_ten, so_dien_thoai (UQ), email (UQ)
+  mat_khau_hash
+  vai_tro : khach | nhan_vien | chu_san
+  bi_khoa
+  tao_boi_id → nguoi_dung
+}
+
+entity ma_dat_lai_mat_khau {
+  * id
+  --
+  nguoi_dung_id
+  ma_hash, het_han, da_dung_luc
+}
+
+entity san {
+  * id
+  --
+  ten (UQ), dang_hoat_dong
+}
+
+entity bang_gia {
+  * id
+  --
+  loai_ngay : ngay_thuong | cuoi_tuan
+  tu_gio, den_gio, don_gia
+  ap_dung_tu, ap_dung_den
+}
+
+entity dat_san {
+  * id
+  --
+  ma_dat (UQ)
+  san_id, kenh : online | tai_quay
+  khach_id, ten_khach, sdt_khach
+  bat_dau, ket_thuc, ket_thuc_ban_dau
+  trang_thai, tien_san, tien_coc, han_coc
+  khach_bao_da_chuyen_luc
+  nguoi_tao_id, nhan_khach_boi_id, huy_boi_id
+  loai_huy, ly_do_huy
+  ..
+  EXCLUDE (san_id, [bat_dau, ket_thuc))
+}
+
+entity gia_han {
+  * id
+  --
+  dat_san_id, tu_luc, den_luc
+  so_tien, nhan_vien_id
+}
+
+entity giao_dich {
+  * id
+  --
+  dat_san_id
+  loai : coc | thanh_toan | hoan_coc
+  so_tien, hinh_thuc, ma_tham_chieu
+  nguoi_thuc_hien_id
+}
+
+nguoi_dung ||--o{ ma_dat_lai_mat_khau
+nguoi_dung |o--o{ nguoi_dung : tạo NV
+san ||--o{ dat_san
+nguoi_dung |o--o{ dat_san : khách / người tạo / hủy
+dat_san ||--o{ gia_han
+dat_san ||--o{ giao_dich
+nguoi_dung ||--o{ giao_dich : thực hiện
+nguoi_dung ||--o{ gia_han : thực hiện
+
+@enduml

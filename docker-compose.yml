@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: caulong-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      TZ: Asia/Ho_Chi_Minh
+      PGTZ: Asia/Ho_Chi_Minh
+    ports:
+      # 5432 đã dùng cho nhakhoa-postgres → dự án này dùng 5433
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - caulong_pgdata:/var/lib/postgresql/data
+      - ./database:/database:ro   # để chạy: docker exec caulong-postgres psql -f /database/<file>.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  caulong_pgdata:

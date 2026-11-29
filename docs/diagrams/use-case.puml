@@ -1,0 +1,116 @@
+@startuml use-case
+' Sơ đồ use case – Hệ thống quản lý sân cầu lông
+' Nguồn: docs/use-case.md
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #F5FAFF
+  BorderColor #2B6CB0
+}
+skinparam note {
+  BackgroundColor #FFFBEA
+  BorderColor #C9A227
+}
+
+actor "Người dùng" as NguoiDung
+actor "Khách" as Khach
+actor "Nhân viên" as NhanVien
+actor "Chủ sân" as ChuSan
+
+' Khách, Nhân viên đều là Người dùng; Chủ sân làm được mọi việc của Nhân viên
+NguoiDung <|-- Khach
+NguoiDung <|-- NhanVien
+NhanVien <|-- ChuSan
+
+rectangle "Hệ thống quản lý sân cầu lông" {
+  usecase "UC13\nĐăng ký" as UC13
+  usecase "UC05\nXem lịch sử đặt sân" as UC05
+  usecase "UC11\nĐặt cọc online" as UC11
+  usecase "UC03\nĐặt sân" as UC03
+  usecase "UC02\nXem sân trống" as UC02
+  usecase "UC04\nHủy đặt sân" as UC04
+  usecase "UC16\nXem lịch đặt sân" as UC16
+  usecase "UC14\nXác nhận cọc" as UC14
+  usecase "UC06\nNhận khách tại quầy" as UC06
+  usecase "UC07\nGia hạn giờ chơi" as UC07
+  usecase "UC08\nThanh toán" as UC08
+  usecase "UC01\nĐăng nhập" as UC01
+  usecase "UC15\nHoàn cọc" as UC15
+  usecase "UC10\nXem doanh thu" as UC10
+  usecase "UC09\nQuản lý sân, bảng giá\nvà cấu hình" as UC09
+  usecase "UC12\nQuản lý nhân viên" as UC12
+}
+
+' Người dùng (mọi vai trò)
+NguoiDung --> UC01
+
+' Khách
+Khach --> UC13
+Khach --> UC05
+Khach --> UC03
+Khach --> UC02
+Khach --> UC04
+
+' Nhân viên (Chủ sân kế thừa)
+NhanVien --> UC03
+NhanVien --> UC02
+NhanVien --> UC04
+NhanVien --> UC16
+NhanVien --> UC14
+NhanVien --> UC06
+NhanVien --> UC07
+NhanVien --> UC08
+
+' Chủ sân
+ChuSan --> UC15
+ChuSan --> UC10
+ChuSan --> UC09
+ChuSan --> UC12
+
+' Quan hệ giữa các use case
+UC11 .> UC03 : <<extend>>\n(Khách đặt online)
+
+note right of UC13
+  Chỉ Khách tự đăng ký.
+  Gồm sửa hồ sơ, quên mật khẩu
+end note
+
+note right of UC11
+  • Cọc 50%, chuyển khoản VietQR
+    (nội dung = mã đặt sân)
+  • Giữ chỗ 15 phút, quá hạn tự hủy
+end note
+
+note right of UC03
+  • Không trùng giờ, ít nhất 1 giờ, bước 30 phút
+  • Trong giờ mở cửa (mặc định 05:00–23:00)
+  • Đặt online: trước giờ chơi ít nhất 60 phút
+  • Đặt tại quầy: chơi ngay được nếu sân trống
+end note
+
+note right of UC04
+  • Khách: hủy lượt đặt online của mình,
+    chậm nhất 2 tiếng trước → hoàn 100% cọc
+  • Nhân viên: chỉ hủy lượt đặt tại quầy
+  • Chủ sân: hủy mọi lượt khi sân có sự cố
+    → hoàn 100% cọc
+end note
+
+note right of UC14
+  Đối chiếu sao kê theo mã đặt sân
+  → lượt đặt chuyển sang "Đã đặt"
+end note
+
+note right of UC06
+  Quá 15 phút không đến →
+  "Không đến", mất cọc, trả sân
+end note
+
+note right of UC07
+  • Chỉ khi khung giờ kế tiếp còn trống
+  • Theo bước 30 phút
+end note
+
+@enduml
